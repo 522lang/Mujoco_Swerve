@@ -1,0 +1,1079 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<mujoco model="simulation_swerve_advanced">
+
+    <!-- ========================================================= -->
+    <!--                    1. 编译器与仿真设置                     -->
+    <!-- ========================================================= -->
+
+    <compiler
+        angle="radian"
+        coordinate="local"
+        meshdir="meshes/"
+        discardvisual="false"
+        autolimits="true"
+    />
+
+    <!--
+        timestep="0.001"
+            MuJoCo 物理仿真频率 = 1000 Hz
+
+        integrator="implicitfast"
+            对高刚度控制器、轮胎接触、机械系统比较稳定
+
+        gravity
+            标准重力
+    -->
+    <option
+        timestep="0.001"
+        integrator="implicitfast"
+        gravity="0 0 -9.81"
+    />
+
+
+    <!-- ========================================================= -->
+    <!--                     2. 默认参数模板                        -->
+    <!-- ========================================================= -->
+
+    <default>
+
+        <!-- ===================================================== -->
+        <!--                     视觉模型                           -->
+        <!-- ===================================================== -->
+
+        <!--
+            STL mesh 只负责显示。
+
+            contype="0"
+            conaffinity="0"
+
+            表示 mesh 不参与物理碰撞。
+
+            这样可以避免：
+            1. STL 三角网格碰撞过于复杂
+            2. 接触计算不稳定
+            3. 仿真速度下降
+        -->
+        <default class="visual">
+            <geom
+                type="mesh"
+                contype="0"
+                conaffinity="0"
+                group="2"
+            />
+        </default>
+
+
+        <!-- ===================================================== -->
+        <!--                    转向关节模板                        -->
+        <!-- ===================================================== -->
+
+        <default class="steer_joint">
+
+            <!--
+                转向关节绕 Z 轴旋转。
+
+                damping：
+                    粘性阻尼
+
+                frictionloss：
+                    近似库仑摩擦
+
+                armature：
+                    等效电机转子/减速器惯量
+
+                注意：
+                这里没有设置 range，
+                因而舵向机构允许连续旋转。
+
+                后续 Python 控制器负责：
+                    wrapToPi()
+                    + 180°翻转
+                    + 轮速反向
+            -->
+            <joint
+                type="hinge"
+                axis="0 0 1"
+                damping="0.08"
+                frictionloss="0.02"
+                armature="0.01"
+            />
+
+        </default>
+
+
+        <!-- ===================================================== -->
+        <!--                     车轮关节模板                       -->
+        <!-- ===================================================== -->
+
+        <default class="wheel_joint">
+
+            <!--
+                车轮绕自身局部 Y 轴转动。
+
+                damping 较小，
+                因为车轮应该能够自由旋转。
+
+                armature 模拟：
+                    电机转子
+                    传动机构
+                    减速器
+                对关节侧的等效惯量。
+            -->
+            <joint
+                type="hinge"
+                axis="0 1 0"
+                damping="0.002"
+                frictionloss="0.002"
+                armature="0.002"
+            />
+
+        </default>
+
+
+        <!-- ===================================================== -->
+        <!--                   轮胎碰撞模型                         -->
+        <!-- ===================================================== -->
+
+        <!--
+            这里不用 STL 做接触，
+            而是使用规则 cylinder。
+
+            TODO：
+            size="0.04225 0.025"
+
+            0.04225 = 轮胎半径 42.25 mm
+            0.025   = 轮胎半宽 25 mm
+
+            轮胎半径已与 Python 控制脚本中的
+            WHEEL_RADIUS = 0.04225 保持一致。
+
+            cylinder 默认轴线沿局部 Z 轴。
+
+            quat 绕 X 轴旋转 90°，
+            使 cylinder 轴线变成局部 Y 轴，
+            与 wheel joint 的旋转轴一致。
+        -->
+        <default class="wheel_collision">
+            <geom
+                type="cylinder"
+                size="0.04225 0.025"
+                quat="0.7071068 0.7071068 0 0"
+
+                contype="1"
+                conaffinity="1"
+
+                friction="1.0 0.005 0.0002"
+
+                solref="0.01 1"
+                solimp="0.95 0.99 0.001"
+
+                group="3"
+                rgba="0.3 0.3 0.3 0.20"
+            />
+        </default>
+
+
+        <!-- ===================================================== -->
+        <!--                 舵向 PD 驱动器模板                     -->
+        <!-- ===================================================== -->
+
+        <!--
+            general actuator：
+
+            gainprm = 40
+            biasprm = 0 -40 -1.4
+
+            所以：
+
+            τ = 40*ctrl - 40*q - 1.4*qdot
+
+            即：
+
+            τ = 40(q_target - q) - 1.4*qdot
+
+            因此：
+
+            Kp = 40
+            Kd = 1.4
+
+            最大转向力矩：
+            ±6 Nm
+
+            TODO：
+            最终根据真实转向电机 + 减速器参数确定。
+        -->
+        <default class="steer_actuator">
+
+            <general
+                gaintype="fixed"
+                biastype="affine"
+
+                gainprm="40"
+                biasprm="0 -40 -1.4"
+
+                ctrllimited="false"
+                forcerange="-6 6"
+            />
+
+        </default>
+
+    </default>
+
+
+    <!-- ========================================================= -->
+    <!--                         3. 材质                            -->
+    <!-- ========================================================= -->
+
+    <asset>
+
+        <material
+            name="metal"
+            rgba="0.75 0.75 0.75 1"
+            specular="0.5"
+        />
+
+        <material
+            name="dark"
+            rgba="0.15 0.15 0.15 1"
+            specular="0.2"
+        />
+
+
+        <!-- 底盘 mesh -->
+        <mesh
+            name="base_link"
+            file="base_link.STL"
+        />
+
+        <!-- 转向机构 mesh -->
+        <mesh
+            name="EN_Link1"
+            file="EN_Link1.STL"
+        />
+
+        <!-- 车轮 mesh -->
+        <mesh
+            name="EN_Link2"
+            file="EN_Link2.STL"
+        />
+
+    </asset>
+
+
+    <!-- ========================================================= -->
+    <!--                     4. 世界与机器人本体                    -->
+    <!-- ========================================================= -->
+
+    <worldbody>
+        <!-- ===================================================== -->
+        <!--                       底盘主体                         -->
+        <!-- ===================================================== -->
+
+        <!--
+            原文件：
+
+            pos="0 0.40 0.15"
+
+            会导致：
+                X = 0
+                Y = 0.40
+                Z = 0.15
+
+            如果你不是故意让机器人 Y 方向偏移 0.4 m，
+            更合理的是：
+
+            pos="0 0 0.15"
+
+            这里已经修正。
+        -->
+        <body
+            name="base_link"
+            pos="0 0 0.15"
+        >
+
+
+            <!--
+                自由关节。
+
+                base_link 可以：
+                    X移动
+                    Y移动
+                    Z移动
+                    Roll
+                    Pitch
+                    Yaw
+
+                共 6 DOF。
+            -->
+            <freejoint name="base_free"/>
+
+
+            <!-- ================================================= -->
+            <!--                     底盘惯性                       -->
+            <!-- ================================================= -->
+
+            <!--
+                对称算法验证基准：
+
+                COM = (0, 0, 0)
+
+                这样可以先排除底盘左右配重偏置对直线起步的影响。
+
+                底盘质量：
+                    22.8 kg
+
+                依据四个轮心构成的矩形尺寸：
+                    X 跨度约 0.30522 m
+                    Y 跨度约 0.40348 m
+
+                并以约 0.08 m 的等效高度估算均匀长方体惯量：
+
+                    Ixx ≈ 0.3215 kg·m²
+                    Iyy ≈ 0.1892 kg·m²
+                    Izz ≈ 0.4863 kg·m²
+
+                这是一组用于控制算法验证的物理自洽基准参数，
+                不是替代真实 CAD 测量值。
+
+                如果之后得到真实整车 CAD 质量属性，
+                应优先替换为真实 COM 和惯量。
+            -->
+            <inertial
+                pos="0 0 0"
+                mass="22.8"
+                diaginertia="0.3215 0.1892 0.4863"
+            />
+
+
+            <!-- 底盘 STL：仅视觉显示 -->
+            <geom
+                class="visual"
+                mesh="base_link"
+                material="metal"
+            />
+
+
+            <!-- ================================================= -->
+            <!--                    底盘中心 site                   -->
+            <!-- ================================================= -->
+
+            <!--
+                用于：
+                1. 获取底盘世界坐标
+                2. 获取底盘姿态
+                3. 调试运动学
+                4. 可视化参考点
+            -->
+            <site
+                name="base_center"
+                pos="0 0 0"
+                size="0.012"
+                rgba="1 0 0 1"
+            />
+
+
+            <!-- ================================================= -->
+            <!--                      IMU site                      -->
+            <!-- ================================================= -->
+
+            <!--
+                仿真 IMU 安装位置。
+
+                当前放在底盘坐标系附近。
+
+                后续如果真实 IMU 有实际安装位置，
+                应改成真实坐标。
+            -->
+            <site
+                name="imu_site"
+                pos="0 0 0.05"
+                size="0.008"
+                rgba="0 1 0 1"
+            />
+
+
+
+            <!-- ================================================= -->
+            <!--              1. EN：右前轮 X+ Y-                  -->
+            <!-- ================================================= -->
+
+            <body
+                name="EN_Link1"
+                pos="0.15261 -0.20174 0.067404"
+                euler="0 0 -2.4722"
+            >
+
+                <inertial
+                    pos="-0.0053273 -0.00021886 0.012756"
+                    mass="0.55"
+
+                    fullinertia="
+                        0.00010856
+                        8.2712E-05
+                        0.00014253
+                        -1.9893E-07
+                        -8.4018E-07
+                        -2.9043E-07
+                    "
+                />
+
+
+                <!-- 转向关节 -->
+                <joint
+                    name="EN_steer"
+                    class="steer_joint"
+                />
+
+
+                <!-- 转向机构视觉模型 -->
+                <geom
+                    class="visual"
+                    mesh="EN_Link1"
+                    material="metal"
+                />
+
+
+                <!-- 舵向轴位置 -->
+                <site
+                    name="EN_steer_center"
+                    pos="0 0 0"
+                    size="0.008"
+                    rgba="1 0 1 1"
+                />
+
+
+                <!-- ================= 右前轮 ================= -->
+
+                <body
+                    name="EN_Link2"
+
+                    pos="-0.0052522 0 -0.015"
+
+                    quat="
+                        0.6533
+                        0.2706
+                        0.2706
+                        -0.6533
+                    "
+                >
+
+                    <inertial
+                        pos="0 0.0042943 0"
+
+                        mass="0.103"
+
+                        diaginertia="
+                            7.9605E-05
+                            0.00013852
+                            7.9605E-05
+                        "
+                    />
+
+
+                    <!-- 驱动车轮关节 -->
+                    <joint
+                        name="EN_wheel"
+                        class="wheel_joint"
+                    />
+
+
+                    <!-- 视觉 STL -->
+                    <geom
+                        class="visual"
+                        mesh="EN_Link2"
+                        material="dark"
+                    />
+
+
+                    <!-- 真正负责地面碰撞 -->
+                    <geom
+                        name="EN_wheel_collision"
+                        class="wheel_collision"
+                    />
+
+
+                    <!-- 车轮中心 -->
+                    <site
+                        name="EN_wheel_center"
+                        pos="0 0 0"
+                        size="0.008"
+                        rgba="0 0 1 1"
+                    />
+
+                </body>
+
+            </body>
+
+
+
+            <!-- ================================================= -->
+            <!--              2. WN：左前轮 X+ Y+                  -->
+            <!-- ================================================= -->
+
+            <body
+                name="WN_Link1"
+                pos="0.15261 0.20174 0.067404"
+                euler="0 0 -2.4722"
+            >
+
+                <inertial
+                    pos="-0.0053273 -0.00021886 0.012756"
+                    mass="0.55"
+
+                    fullinertia="
+                        0.00010856
+                        8.2712E-05
+                        0.00014253
+                        -1.9893E-07
+                        -8.4018E-07
+                        -2.9043E-07
+                    "
+                />
+
+                <joint
+                    name="WN_steer"
+                    class="steer_joint"
+                />
+
+                <geom
+                    class="visual"
+                    mesh="EN_Link1"
+                    material="metal"
+                />
+
+                <site
+                    name="WN_steer_center"
+                    pos="0 0 0"
+                    size="0.008"
+                    rgba="1 0 1 1"
+                />
+
+
+                <body
+                    name="WN_Link2"
+
+                    pos="-0.0052522 0 -0.015"
+
+                    quat="
+                        0.6533
+                        0.2706
+                        0.2706
+                        -0.6533
+                    "
+                >
+
+                    <inertial
+                        pos="0 0.0042943 0"
+
+                        mass="0.103"
+
+                        diaginertia="
+                            7.9605E-05
+                            0.00013852
+                            7.9605E-05
+                        "
+                    />
+
+                    <joint
+                        name="WN_wheel"
+                        class="wheel_joint"
+                    />
+
+                    <geom
+                        class="visual"
+                        mesh="EN_Link2"
+                        material="dark"
+                    />
+
+                    <geom
+                        name="WN_wheel_collision"
+                        class="wheel_collision"
+                    />
+
+                    <site
+                        name="WN_wheel_center"
+                        pos="0 0 0"
+                        size="0.008"
+                        rgba="0 0 1 1"
+                    />
+
+                </body>
+
+            </body>
+
+
+
+            <!-- ================================================= -->
+            <!--              3. WS：左后轮 X- Y+                  -->
+            <!-- ================================================= -->
+
+            <body
+                name="WS_Link1"
+                pos="-0.15261 0.20174 0.067404"
+                euler="0 0 -2.4722"
+            >
+
+                <inertial
+                    pos="-0.0053273 -0.00021886 0.012756"
+                    mass="0.55"
+
+                    fullinertia="
+                        0.00010856
+                        8.2712E-05
+                        0.00014253
+                        -1.9893E-07
+                        -8.4018E-07
+                        -2.9043E-07
+                    "
+                />
+
+                <joint
+                    name="WS_steer"
+                    class="steer_joint"
+                />
+
+                <geom
+                    class="visual"
+                    mesh="EN_Link1"
+                    material="metal"
+                />
+
+                <site
+                    name="WS_steer_center"
+                    pos="0 0 0"
+                    size="0.008"
+                    rgba="1 0 1 1"
+                />
+
+
+                <body
+                    name="WS_Link2"
+
+                    pos="-0.0052522 0 -0.015"
+
+                    quat="
+                        0.6533
+                        0.2706
+                        0.2706
+                        -0.6533
+                    "
+                >
+
+                    <inertial
+                        pos="0 0.0042943 0"
+
+                        mass="0.103"
+
+                        diaginertia="
+                            7.9605E-05
+                            0.00013852
+                            7.9605E-05
+                        "
+                    />
+
+                    <joint
+                        name="WS_wheel"
+                        class="wheel_joint"
+                    />
+
+                    <geom
+                        class="visual"
+                        mesh="EN_Link2"
+                        material="dark"
+                    />
+
+                    <geom
+                        name="WS_wheel_collision"
+                        class="wheel_collision"
+                    />
+
+                    <site
+                        name="WS_wheel_center"
+                        pos="0 0 0"
+                        size="0.008"
+                        rgba="0 0 1 1"
+                    />
+
+                </body>
+
+            </body>
+
+
+
+            <!-- ================================================= -->
+            <!--              4. ES：右后轮 X- Y-                  -->
+            <!-- ================================================= -->
+
+            <body
+                name="ES_Link1"
+                pos="-0.15261 -0.20174 0.067404"
+                euler="0 0 -2.4722"
+            >
+
+                <inertial
+                    pos="-0.0053273 -0.00021886 0.012756"
+                    mass="0.55"
+
+                    fullinertia="
+                        0.00010856
+                        8.2712E-05
+                        0.00014253
+                        -1.9893E-07
+                        -8.4018E-07
+                        -2.9043E-07
+                    "
+                />
+
+                <joint
+                    name="ES_steer"
+                    class="steer_joint"
+                />
+
+                <geom
+                    class="visual"
+                    mesh="EN_Link1"
+                    material="metal"
+                />
+
+                <site
+                    name="ES_steer_center"
+                    pos="0 0 0"
+                    size="0.008"
+                    rgba="1 0 1 1"
+                />
+
+
+                <body
+                    name="ES_Link2"
+
+                    pos="-0.0052522 0 -0.015"
+
+                    quat="
+                        0.6533
+                        0.2706
+                        0.2706
+                        -0.6533
+                    "
+                >
+
+                    <inertial
+                        pos="0 0.0042943 0"
+
+                        mass="0.103"
+
+                        diaginertia="
+                            7.9605E-05
+                            0.00013852
+                            7.9605E-05
+                        "
+                    />
+
+                    <joint
+                        name="ES_wheel"
+                        class="wheel_joint"
+                    />
+
+                    <geom
+                        class="visual"
+                        mesh="EN_Link2"
+                        material="dark"
+                    />
+
+                    <geom
+                        name="ES_wheel_collision"
+                        class="wheel_collision"
+                    />
+
+                    <site
+                        name="ES_wheel_center"
+                        pos="0 0 0"
+                        size="0.008"
+                        rgba="0 0 1 1"
+                    />
+
+                </body>
+
+            </body>
+
+        </body>
+
+    </worldbody>
+
+
+
+    <!-- ========================================================= -->
+    <!--                       5. 驱动器                            -->
+    <!-- ========================================================= -->
+
+    <actuator>
+
+
+        <!-- ===================================================== -->
+        <!--                   四个转向驱动器                       -->
+        <!-- ===================================================== -->
+
+        <!--
+            PD 位置控制：
+
+            τ = Kp(q_target-q) - Kd*qdot
+
+            当前：
+
+            Kp = 40
+            Kd = 1.4
+
+            最大 ±6 Nm
+        -->
+
+        <general
+            name="EN_steer_act"
+            joint="EN_steer"
+            class="steer_actuator"
+        />
+
+        <general
+            name="WN_steer_act"
+            joint="WN_steer"
+            class="steer_actuator"
+        />
+
+        <general
+            name="WS_steer_act"
+            joint="WS_steer"
+            class="steer_actuator"
+        />
+
+        <general
+            name="ES_steer_act"
+            joint="ES_steer"
+            class="steer_actuator"
+        />
+
+
+
+        <!-- ===================================================== -->
+        <!--                  四个车轮速度驱动器                    -->
+        <!-- ===================================================== -->
+
+        <!--
+            当前阶段仍保留 velocity actuator。
+
+            好处：
+            可以先专注验证：
+
+                Swerve inverse kinematics
+                舵角优化
+                整车运动
+
+            而不用立即处理真实电机 PI/PID。
+
+            当前基准参数：
+
+            kv = 2.0
+
+            最大轮速：
+            ±60 rad/s
+
+            最大驱动力矩：
+            ±2.5 Nm
+
+            TODO：
+            最终根据：
+                电机额定转矩
+                峰值转矩
+                减速比
+                传动效率
+
+            确定真实值。
+        -->
+
+        <velocity
+            name="EN_wheel_act"
+            joint="EN_wheel"
+
+            kv="2.0"
+
+            ctrlrange="-60 60"
+            forcerange="-2.5 2.5"
+        />
+
+        <velocity
+            name="WN_wheel_act"
+            joint="WN_wheel"
+
+            kv="2.0"
+
+            ctrlrange="-60 60"
+            forcerange="-2.5 2.5"
+        />
+
+        <velocity
+            name="WS_wheel_act"
+            joint="WS_wheel"
+
+            kv="2.0"
+
+            ctrlrange="-60 60"
+            forcerange="-2.5 2.5"
+        />
+
+        <velocity
+            name="ES_wheel_act"
+            joint="ES_wheel"
+
+            kv="2.0"
+
+            ctrlrange="-60 60"
+            forcerange="-2.5 2.5"
+        />
+
+    </actuator>
+
+
+
+    <!-- ========================================================= -->
+    <!--                        6. 传感器                           -->
+    <!-- ========================================================= -->
+
+    <sensor>
+
+
+        <!-- ===================================================== -->
+        <!--                         IMU                            -->
+        <!-- ===================================================== -->
+
+        <!-- 角速度 -->
+        <gyro
+            name="imu_gyro"
+            site="imu_site"
+        />
+
+        <!-- 线加速度 -->
+        <accelerometer
+            name="imu_acc"
+            site="imu_site"
+        />
+
+
+        <!-- ===================================================== -->
+        <!--                     舵向编码器                         -->
+        <!-- ===================================================== -->
+
+        <jointpos
+            name="EN_steer_pos"
+            joint="EN_steer"
+        />
+
+        <jointpos
+            name="WN_steer_pos"
+            joint="WN_steer"
+        />
+
+        <jointpos
+            name="WS_steer_pos"
+            joint="WS_steer"
+        />
+
+        <jointpos
+            name="ES_steer_pos"
+            joint="ES_steer"
+        />
+
+
+        <!-- ===================================================== -->
+        <!--                     车轮编码器                         -->
+        <!-- ===================================================== -->
+
+        <jointvel
+            name="EN_wheel_vel"
+            joint="EN_wheel"
+        />
+
+        <jointvel
+            name="WN_wheel_vel"
+            joint="WN_wheel"
+        />
+
+        <jointvel
+            name="WS_wheel_vel"
+            joint="WS_wheel"
+        />
+
+        <jointvel
+            name="ES_wheel_vel"
+            joint="ES_wheel"
+        />
+
+    </sensor>
+
+
+
+    <!-- ========================================================= -->
+    <!--                       7. 初始状态                          -->
+    <!-- ========================================================= -->
+
+    <keyframe>
+
+        <!--
+            qpos 顺序：
+
+            freejoint:
+                x
+                y
+                z
+                qw
+                qx
+                qy
+                qz
+
+            然后：
+
+                EN_steer
+                EN_wheel
+
+                WN_steer
+                WN_wheel
+
+                WS_steer
+                WS_wheel
+
+                ES_steer
+                ES_wheel
+
+
+            ctrl 顺序：
+
+                EN_steer_act
+                WN_steer_act
+                WS_steer_act
+                ES_steer_act
+
+                EN_wheel_act
+                WN_wheel_act
+                WS_wheel_act
+                ES_wheel_act
+        -->
+
+        <key
+            name="home"
+
+            qpos="
+                0 0 0.15
+                1 0 0 0
+
+                0 0
+                0 0
+                0 0
+                0 0
+            "
+
+            ctrl="
+                0 0 0 0
+                0 0 0 0
+            "
+        />
+
+    </keyframe>
+
+</mujoco>

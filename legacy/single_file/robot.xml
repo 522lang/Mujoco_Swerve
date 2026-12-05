@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="simulation_swerve_clean">
+	<compiler angle="radian" coordinate="local" meshdir="meshes/" discardvisual="false"/>
+
+	<asset>
+		<material name="metal" rgba="0.75 0.75 0.75 1" specular="0.5"/>
+		<material name="dark" rgba="0.15 0.15 0.15 1" specular="0.2"/>
+
+		<mesh name="base_link" file="base_link.STL"/>
+		<mesh name="EN_Link1" file="EN_Link1.STL"/>
+		<mesh name="EN_Link2" file="EN_Link2.STL"/>
+	</asset>
+
+	<worldbody>
+		<body name="base_link" pos="0 0.40 0.15">
+			<joint name="base_free" type="free"/>
+			<!-- <inertial pos="-0.0067825 0.087355 -0.0013159" mass="22.8" fullinertia="0.022309 0.043509 0.021385 0.00019428 -5.3712E-05 9.2006E-10"/> -->
+			<inertial pos="0.0 0.0 0.0" mass="22.8" fullinertia="0.022309 0.043509 0.021385 0.00019428 -5.3712E-05 9.2006E-10"/>
+
+			<geom type="mesh" mesh="base_link" material="metal"/>
+
+			<!-- ================= 1. EN 右前轮 (X+, Y-) ================= -->
+			<body name="EN_Link1" pos="0.15261 -0.20174 0.067404" euler="0 0 -2.4722">
+				<inertial pos="-0.0053273 -0.00021886 0.012756" mass="0.55" fullinertia="0.00010856 8.2712E-05 0.00014253 -1.9893E-07 -8.4018E-07 -2.9043E-07"/>
+				<joint name="EN_steer" type="hinge" pos="0 0 0" axis="0 0 1" damping="0.1"/>
+				<geom type="mesh" mesh="EN_Link1" material="metal"/>
+
+				<body name="EN_Link2" pos="-0.0052522 0 -0.015" quat="0.6533 0.2706 0.2706 -0.6533">
+					<inertial pos="0 0.0042943 0" mass="0.103" diaginertia="7.9605E-05 0.00013852 7.9605E-05"/>
+					<joint name="EN_wheel" type="hinge" pos="0 0 0" axis="0 1 0" damping="0.01"/>
+					<geom type="mesh" mesh="EN_Link2" material="dark"/>
+				</body>
+			</body>
+
+			<!-- ================= 2. WN 左前轮 (X+, Y+) ================= -->
+			<body name="WN_Link1" pos="0.15261 0.20174 0.067404" euler="0 0 -2.4722">
+				<inertial pos="-0.0053273 -0.00021886 0.012756" mass="0.55" fullinertia="0.00010856 8.2712E-05 0.00014253 -1.9893E-07 -8.4018E-07 -2.9043E-07"/>
+				<joint name="WN_steer" type="hinge" pos="0 0 0" axis="0 0 1" damping="0.1"/>
+				<geom type="mesh" mesh="EN_Link1" material="metal"/>
+
+				<body name="WN_Link2" pos="-0.0052522 0 -0.015" quat="0.6533 0.2706 0.2706 -0.6533">
+					<inertial pos="0 0.0042943 0" mass="0.103" diaginertia="7.9605E-05 0.00013852 7.9605E-05"/>
+					<joint name="WN_wheel" type="hinge" pos="0 0 0" axis="0 1 0" damping="0.01"/>
+					<geom type="mesh" mesh="EN_Link2" material="dark"/>
+				</body>
+			</body>
+
+			<!-- ================= 3. WS 左后轮 (X-, Y+) ================= -->
+			<body name="WS_Link1" pos="-0.15261 0.20174 0.067404" euler="0 0 -2.4722">
+				<inertial pos="-0.0053273 -0.00021886 0.012756" mass="0.55" fullinertia="0.00010856 8.2712E-05 0.00014253 -1.9893E-07 -8.4018E-07 -2.9043E-07"/>
+				<joint name="WS_steer" type="hinge" pos="0 0 0" axis="0 0 1" damping="0.1"/>
+				<geom type="mesh" mesh="EN_Link1" material="metal"/>
+
+				<body name="WS_Link2" pos="-0.0052522 0 -0.015" quat="0.6533 0.2706 0.2706 -0.6533">
+					<inertial pos="0 0.0042943 0" mass="0.103" diaginertia="7.9605E-05 0.00013852 7.9605E-05"/>
+					<joint name="WS_wheel" type="hinge" pos="0 0 0" axis="0 1 0" damping="0.01"/>
+					<geom type="mesh" mesh="EN_Link2" material="dark"/>
+				</body>
+			</body>
+
+			<!-- ================= 4. ES 右后轮 (X-, Y-) ================= -->
+			<body name="ES_Link1" pos="-0.15261 -0.20174 0.067404" euler="0 0 -2.4722">
+				<inertial pos="-0.0053273 -0.00021886 0.012756" mass="0.55" fullinertia="0.00010856 8.2712E-05 0.00014253 -1.9893E-07 -8.4018E-07 -2.9043E-07"/>
+				<joint name="ES_steer" type="hinge" pos="0 0 0" axis="0 0 1" damping="0.1"/>
+				<geom type="mesh" mesh="EN_Link1" material="metal"/>
+
+				<body name="ES_Link2" pos="-0.0052522 0 -0.015" quat="0.6533 0.2706 0.2706 -0.6533">
+					<inertial pos="0 0.0042943 0" mass="0.103" diaginertia="7.9605E-05 0.00013852 7.9605E-05"/>
+					<joint name="ES_wheel" type="hinge" pos="0 0 0" axis="0 1 0" damping="0.01"/>
+					<geom type="mesh" mesh="EN_Link2" material="dark"/>
+				</body>
+			</body>
+		</body>
+	</worldbody>
+
+	<actuator>
+		<!-- 舵向：位置控制 (Position Control) -->
+		<!-- kp 决定了转向的刚度和响应速度，forcerange 限制了最大转向扭矩 -->
+		<position name="EN_steer_act" joint="EN_steer" kp="200" ctrlrange="-3.14159 3.14159" forcerange="-60 60"/>
+		<position name="WN_steer_act" joint="WN_steer" kp="200" ctrlrange="-3.14159 3.14159" forcerange="-60 60"/>
+		<position name="WS_steer_act" joint="WS_steer" kp="200" ctrlrange="-3.14159 3.14159" forcerange="-60 60"/>
+		<position name="ES_steer_act" joint="ES_steer" kp="200" ctrlrange="-3.14159 3.14159" forcerange="-60 60"/>
+
+		<!-- 轮向：速度控制 (Velocity Control) -->
+		<!-- kv 决定了电机达到目标转速的加速能力，forcerange 限制了最大驱动扭矩 -->
+		<velocity name="EN_wheel_act" joint="EN_wheel" kv="200" ctrlrange="-100 100" forcerange="-150 150"/>
+		<velocity name="WN_wheel_act" joint="WN_wheel" kv="200" ctrlrange="-100 100" forcerange="-150 150"/>
+		<velocity name="WS_wheel_act" joint="WS_wheel" kv="200" ctrlrange="-100 100" forcerange="-150 150"/>
+		<velocity name="ES_wheel_act" joint="ES_wheel" kv="200" ctrlrange="-100 100" forcerange="-150 150"/>
+	</actuator>
+</mujoco>

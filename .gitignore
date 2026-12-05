@@ -1,0 +1,15 @@
+# 本机 Python 虚拟环境
+/.venv/
+
+# Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# C 对照程序的编译产物
+/src/swerve_lqr_project/simulation/c_demo/demo
+/src/swerve_lqr_project/simulation/c_demo/demo.exe
+/src/swerve_lqr_project/simulation/c_demo/*.o
+/src/swerve_lqr_project/simulation/c_demo/*.obj
+
+

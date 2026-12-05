@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="coordinate_axes">
+	<worldbody>
+		<body name="world_origin_axes" pos="0 0 0">
+			<!-- X轴 - 红色 -->
+			<site name="x_axis" type="cylinder" size="0.004 0.1" pos="0.1 0 0" euler="0 1.5708 0" rgba="1 0 0 1"/>
+			<!-- Y轴 - 绿色 -->
+			<site name="y_axis" type="cylinder" size="0.004 0.1" pos="0 0.1 0" euler="-1.5708 0 0" rgba="0 1 0 1"/>
+			<!-- Z轴 - 蓝色 -->
+			<site name="z_axis" type="cylinder" size="0.004 0.1" pos="0 0 0.1" rgba="0 0 1 1"/>
+			<!-- 原点中心球 -->
+			<site name="origin_center" type="sphere" size="0.015" rgba="1 1 1 1"/>
+		</body>
+	</worldbody>
+</mujoco>

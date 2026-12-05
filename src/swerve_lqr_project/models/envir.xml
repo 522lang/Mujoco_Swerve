@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="swerve_environment_flat">
+	<compiler angle="radian" autolimits="true" />
+	<option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" density="1.225" viscosity="1.8e-5" />
+	<visual>
+		<global realtime="1" />
+		<quality shadowsize="16384" numslices="28" offsamples="4" />
+		<headlight diffuse="0.5 0.5 0.5" specular="0.2 0.2 0.2" active="1" />
+	</visual>
+
+	<!-- 引入机器人模型 -->
+	<include file="robot_test.xml"/>
+
+	<asset>
+		<texture type="skybox" file="desert.png" gridsize="3 4" gridlayout=".U..LFRB.D.." />
+		<!-- 精准色值材质 -->
+		<material name="mat_red_floor" rgba="0.941 0.824 0.824 1" reflectance="0.1"/>
+		<material name="mat_blue_floor" rgba="0.667 0.824 0.902 1" reflectance="0.1"/>
+		<material name="mat_wall" rgba="0.3 0.3 0.3 1" reflectance="0.2"/>
+	</asset>
+
+	<worldbody>
+		<!-- ================= 1. 11m x 11m 平坦竞技场地面 (左红右蓝) ================= -->
+		<!-- 红区平整地面 (Z 顶面精确对齐 Z=0) -->
+		<geom name="floor_red" type="box" size="2.75 5.5 0.05" pos="-2.75 0 -0.05" material="mat_red_floor" friction="2.0 0.005 0.0001" condim="3"/>
+		<!-- 蓝区平整地面 (Z 顶面精确对齐 Z=0) -->
+		<geom name="floor_blue" type="box" size="2.75 5.5 0.05" pos="2.75 0 -0.05" material="mat_blue_floor" friction="2.0 0.005 0.0001" condim="3"/>
+
+		<!-- ================= 2. 四周外围挡边 (高 10cm / 0.1m) ================= -->
+		<!-- 北挡边 -->
+		<geom name="wall_north" type="box" size="5.5 0.05 0.05" pos="0 5.45 0.05" material="mat_wall" friction="1.0 0.005 0.0001"/>
+		<!-- 南挡边 -->
+		<geom name="wall_south" type="box" size="5.5 0.05 0.05" pos="0 -5.45 0.05" material="mat_wall" friction="1.0 0.005 0.0001"/>
+		<!-- 东挡边 -->
+		<geom name="wall_east"  type="box" size="0.05 5.5 0.05" pos="5.45 0 0.05" material="mat_wall" friction="1.0 0.005 0.0001"/>
+		<!-- 西挡边 -->
+		<geom name="wall_west"  type="box" size="0.05 5.5 0.05" pos="-5.45 0 0.05" material="mat_wall" friction="1.0 0.005 0.0001"/>
+
+		<!-- ================= 3. 坐标轴与原点标记 ================= -->
+		<site name="x_axis_cylinder" type="cylinder" size="0.005 0.08" pos="0.04 0 0" axisangle="0 1 0 1.57" rgba="1 0 0 1"/>
+		<site name="y_axis_cylinder" type="cylinder" size="0.005 0.08" pos="0 0.04 0" axisangle="1 0 0 -1.57" rgba="0 1 0 1"/>
+		<site name="z_axis_cylinder" type="cylinder" size="0.005 0.08" pos="0 0 0.04" rgba="0 0 1 1"/>
+		<site name="origin" type="sphere" size="0.02" rgba="1 1 1 1"/>
+
+		<!-- ================= 4. 环境光照 ================= -->
+		<light directional="true" ambient=".15 .15 .15" pos="30 30 30" dir="0 -.5 -1" diffuse=".3 .3 .3" specular=".3 .3 .3" />
+	</worldbody>
+</mujoco>
