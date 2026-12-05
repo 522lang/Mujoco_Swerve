@@ -4,7 +4,7 @@
 
 | 目录 | 内容 |
 | --- | --- |
-| `models/` | MuJoCo 场景 `envir.xml`、机器人 XML、贴图和 STL 网格 |
+| `models/` | 平地和 ROBOCON 2027 场景、机器人 XML、贴图与网格 |
 | `paths/` | Bézier 路径采样、路线预设、按时间生成的弧长和朝向参考 |
 | `controllers/` | LQR 和 P188 论文（MPC）控制器 |
 | `kinematics/` | 舵轮速度和舵角解算、MuJoCo 执行器映射电机、车身状态读取 也就是创建一个虚拟底盘|
@@ -44,7 +44,8 @@ python src/swerve_lqr_project/main.py --controller p188 --path square
 | 参数 | 可用值 | 省略时的行为 |
 | --- | --- | --- |
 | `--controller` | `lqr` 或 `p188` | 使用 LQR |
-| `--path` | 下表中的路线名称 | 使用 `platform` |
+| `--map` | `flat` 或 `robocon2027` | `flat` |
+| `--path` | 下表中的路线名称 | `flat` 使用 `platform`，`robocon2027` 使用 `blue-storage` |
 | `--headless SECONDS` | 大于零的有限仿真秒数，例如 `--headless 12.5` | 打开图形窗口 |
 | `-h` 或 `--help` | 直接使用 | 显示帮助后退出 |
 
@@ -55,6 +56,7 @@ python src/swerve_lqr_project/main.py --controller p188 --path square
 | `--path` | 参考路线 | 控制器 |
 | --- | --- | --- |
 | `platform` | `BEZIER_WAYPOINTS` 定义的多段 Bézier 路线 | LQR、P188 |
+| `blue-storage` | ROBOCON 2027 蓝方启动区到储存区的地面路线 | LQR、P188 |
 | `square` | 圆角正方形，跑一圈回到起点 | LQR、P188 |
 | `rectangle` | 圆角长方形，跑一圈回到起点 | LQR、P188 |
 | `circle` | 近似圆形，跑一圈回到起点 | LQR、P188 |
@@ -65,6 +67,17 @@ python src/swerve_lqr_project/main.py --controller p188 --path square
 | `spin-straight` | 沿直线行驶，同时车身正反交替自转四圈 | P188 |
 
 选择 `paper`、`spin-circle` 或 `spin-straight` 时，需要同时加上 `--controller p188`。直角路线的参考线保留 90° 折点，车辆经过时可能切弯。路线尺寸、参考时长和 MPC 权重等数值在 [config.py](src/swerve_lqr_project/config.py) 中调整。
+
+### ROBOCON 2027 场地
+
+```powershell
+python -m src.swerve_lqr_project --map robocon2027
+python -m src.swerve_lqr_project --map robocon2027 --controller p188 --headless 9
+```
+
+地图沿用 Gazebo 的世界坐标，地面为 `Z=0`，`+Y` 为红方，`-Y` 为蓝方。底盘从蓝方启动区 `(-5.1, -4.4, 0.15)` m 出发，按 `R` 会复位底盘和规则图 6 的 12 个动态天空块。默认路线沿台阶与坡道外侧的地面通道行驶。其他 `--path` 预设按各自的路径点运行，可能经过场地障碍。
+
+场景入口是 `models/robocon2027.xml`。场地尺寸、碰撞体和外观在 `models/robocon2027/field.xml`，天空块初始布局在 `models/robocon2027/sky_blocks.xml`。移植使用了上游完整碰撞版 Gazebo world、SDF 和 DAE。场地由南华大学衡山丌战队提供，经深圳职业技术大学 Techx 战队修改。[Gazebo 场地源码（2149b14）](https://github.com/walunt5/r2027_gazebo_model_copy/tree/2149b14a659bb6456a652bb87d400bba754b5e69/src/robocon_gazebo)
 
 ### 常用命令
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mujoco model="swerve_robocon2027">
+    <include file="robot_test.xml"/>
+    <include file="robocon2027/field.xml"/>
+    <include file="robocon2027/sky_blocks.xml"/>
+
+    <option density="1.225" viscosity="1.8e-5"/>
+    <statistic center="0 0 0.45" extent="14"/>
+    <visual>
+        <global azimuth="15" elevation="-62" realtime="1"/>
+        <quality shadowsize="4096" numslices="28" offsamples="4"/>
+        <headlight diffuse="0.35 0.35 0.35" specular="0.15 0.15 0.15"/>
+    </visual>
+    <asset>
+        <texture type="skybox" builtin="gradient" width="128" height="128"
+                 rgb1="0.68 0.68 0.68" rgb2="0.68 0.68 0.68"/>
+    </asset>
+    <worldbody>
+        <light directional="true" pos="0 0 10" dir="0.1 0.1 -1"
+               ambient="0.15 0.15 0.15" diffuse="0.6 0.6 0.6" specular="0.2 0.2 0.2"/>
+    </worldbody>
+
+    <keyframe>
+        <!-- Gazebo's blue-team spawn. Other qpos entries use their model defaults. -->
+        <key name="robocon2027_home" qpos="-5.1 -4.4 0.15"/>
+    </keyframe>
+</mujoco>

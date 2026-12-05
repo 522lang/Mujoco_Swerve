@@ -1,0 +1,123 @@
+<mujocoinclude>
+    <!-- ROBOCON 2027 full-collision field from walunt5/r2027_gazebo_model_copy. -->
+    <default>
+        <default class="field_collision">
+            <geom type="box" group="3" rgba="0.3 0.3 0.3 1" friction="0.8 0.005 0.0001" condim="3"/>
+        </default>
+        <default class="field_visual">
+            <geom type="box" group="2" contype="0" conaffinity="0" material="field_matte"/>
+        </default>
+    </default>
+
+    <asset>
+        <material name="field_matte" specular="0" shininess="0"/>
+        <mesh name="ramp_collision" file="robocon2027/ramp_collision.obj"/>
+        <mesh name="ramp_visual" file="robocon2027/ramp_visual.obj"/>
+        <mesh name="ground_pole" file="robocon2027/ground_pole.obj"/>
+        <mesh name="l2_pole" file="robocon2027/l2_pole.obj"/>
+    </asset>
+
+    <worldbody>
+        <!-- SDF collision shapes. Group 3 is hidden by default. The floor surface is at Z=0. -->
+        <geom name="ground" class="field_collision" pos="0 0 -0.01" size="5.5 5.5 0.01"/>
+        <geom name="center_divider_1" class="field_collision" pos="-5.175 0 0.04" size="0.325 0.05 0.04"/>
+        <geom name="center_divider_2" class="field_collision" pos="-1.84 0.015 0.04" size="1.8 0.0305 0.04"/>
+        <geom name="center_divider_3" class="field_collision" pos="1.825 0.01 0.04" size="1.825 0.0405 0.04"/>
+        <geom name="center_divider_4" class="field_collision" pos="5.125 0.015 0.04" size="0.45 0.025 0.04"/>
+        <geom name="l1_center_divider_left" class="field_collision" pos="-1.3255 0 0.625" size="0.925 0.025 0.025"/>
+        <geom name="l1_center_divider_right" class="field_collision" pos="1.125 0 0.625" size="1.125 0.025 0.025"/>
+        <geom name="boundary_wall_back" class="field_collision" pos="5.55 0 0" size="0.05 5.5 0.04"/>
+        <geom name="boundary_wall_front" class="field_collision" pos="-5.55 0 0" size="0.05 5.5 0.04"/>
+        <geom name="boundary_wall_left" class="field_collision" pos="0 5.55 0" size="5.5 0.05 0.04"/>
+        <geom name="boundary_wall_right" class="field_collision" pos="0 -5.55 0" size="5.5 0.05 0.04"/>
+        <geom name="l1_platform" class="field_collision" pos="0 0 0.3" size="3 3 0.3"/>
+        <geom name="ramp_north" class="field_collision" pos="0 3 0" type="mesh" mesh="ramp_collision" friction="0.9 0.005 0.0001"/>
+        <geom name="red_steps_1" class="field_collision" pos="-1.75 3.5 0.075" size="0.95 0.5 0.075"/>
+        <geom name="red_steps_2" class="field_collision" pos="-1.6 3.5 0.225" size="0.8 0.5 0.075"/>
+        <geom name="red_steps_3" class="field_collision" pos="-1.45 3.5 0.375" size="0.65 0.5 0.075"/>
+        <geom name="red_steps_4" class="field_collision" pos="-1.3 3.5 0.525" size="0.5 0.5 0.075"/>
+        <geom name="ramp_south" class="field_collision" pos="0 -4 0" type="mesh" mesh="ramp_collision" friction="0.9 0.005 0.0001"/>
+        <geom name="blue_steps_1" class="field_collision" pos="-1.75 -3.5 0.075" size="0.95 0.5 0.075"/>
+        <geom name="blue_steps_2" class="field_collision" pos="-1.6 -3.5 0.225" size="0.8 0.5 0.075"/>
+        <geom name="blue_steps_3" class="field_collision" pos="-1.45 -3.5 0.375" size="0.65 0.5 0.075"/>
+        <geom name="blue_steps_4" class="field_collision" pos="-1.3 -3.5 0.525" size="0.5 0.5 0.075"/>
+        <geom name="l1_front_rail" class="field_collision" pos="-3 0 0.625" size="0.025 3 0.025"/>
+        <geom name="l1_back_rail" class="field_collision" pos="3 0 0.625" size="0.025 3 0.025"/>
+        <geom name="l1_red_rail_back" class="field_collision" pos="1.1 3 0.625" size="1.9 0.025 0.025"/>
+        <geom name="l1_red_rail_front" class="field_collision" pos="-2.4 3 0.625" size="0.6 0.025 0.025"/>
+        <geom name="l1_blue_rail_back" class="field_collision" pos="1.1 -3 0.625" size="1.9 0.025 0.025"/>
+        <geom name="l1_blue_rail_front" class="field_collision" pos="-2.4 -3 0.625" size="0.6 0.025 0.025"/>
+        <geom name="l2_platform" class="field_collision" pos="0 0 0.75" size="1.5 1.5 0.15"/>
+        <geom name="ground_pole" class="field_collision" pos="4.15 0 0.25" type="cylinder" size="0.135 0.25"/>
+        <geom name="l2_pole" class="field_collision" pos="0 0 1.3" type="cylinder" size="0.135 0.4"/>
+
+        <!-- Colored DAE surfaces and the SDF overlays. -->
+        <geom name="visual_ground_red" size="5.5 2.75 0.0001" pos="0 2.75 -0.0001" class="field_visual" rgba="0.800016 0.401765 0.318799 1"/>
+        <geom name="visual_ground_blue" size="5.5 2.75 0.0001" pos="0 -2.75 -0.0001" class="field_visual" rgba="0.341813 0.653466 0.800007 1"/>
+        <geom name="visual_start_red1" size="0.35 0.35 0.0001" pos="-5.15 5.15 0.0009" class="field_visual" rgba="0.800007 0.000398102 0.00440418 1"/>
+        <geom name="visual_start_red2" size="0.35 0.35 0.0001" pos="-5.15 4.35 0.0009" class="field_visual" rgba="0.800007 0 0.0041867 1"/>
+        <geom name="visual_start_blue1" size="0.35 0.35 0.0001" pos="-5.15 -5.15 0.0009" class="field_visual" rgba="0.000407921 0 0.800007 1"/>
+        <geom name="visual_start_blue2" size="0.35 0.35 0.0001" pos="-5.15 -4.35 0.0009" class="field_visual" rgba="0 0.00288936 0.800007 1"/>
+        <geom name="visual_storage_blue" size="0.5 1 0.0001" pos="5 -4.5 0.0009" class="field_visual" rgba="0 0.00117631 0.800007 1"/>
+        <geom name="visual_storage_red" size="0.5 1 0.0001" pos="5 4.5 0.0009" class="field_visual" rgba="0.800007 0.000121414 0.00387998 1"/>
+        <geom name="visual_boundary_wall_right" size="5.5 0.05 0.04" pos="0 -5.55 0" class="field_visual" rgba="0.119111 0 0.00110484 1"/>
+        <geom name="visual_boundary_wall_left" size="5.5 0.05 0.04" pos="0 5.55 0" class="field_visual" rgba="0.136445 0 0.00250956 1"/>
+        <geom name="visual_boundary_wall_front" size="0.05 5.5 0.04" pos="-5.55 0 0" class="field_visual" rgba="0.136445 0 0.00173125 1"/>
+        <geom name="visual_boundary_wall_back" size="0.05 5.5 0.04" pos="5.55 0 0" class="field_visual" rgba="0.123317 0 0.00179297 1"/>
+        <geom name="visual_public_zone1" size="0.6 0.6 0.0001" pos="-4.25 0 0.0019" class="field_visual" rgba="0.800023 0.71793 0.333336 1"/>
+        <geom name="visual_public_zone2" size="0.5 0.5 0.0001" pos="4.15 0 0.0019" class="field_visual" rgba="0.745098 0.745098 0.725490 1"/>
+        <geom name="visual_center_divider" size="5.5 0.04 0.0001" pos="0 0 0.0009" class="field_visual" rgba="0.140994 0 0.0020949 1"/>
+        <geom name="visual_l1_platform" size="3 3 0.3" pos="0 0 0.3" class="field_visual" rgba="0.8 0.8 0.8 1"/>
+        <geom name="visual_red_ramp" type="mesh" mesh="ramp_visual" pos="0 3 0" class="field_visual" rgba="0.800047 0.0664352 0.082867 1"/>
+        <geom name="visual_red_steps_1" size="0.95 0.5 0.075" pos="-1.75 3.5 0.075" class="field_visual" rgba="0.800023 0.14208 0.150195 1"/>
+        <geom name="visual_red_steps_2" size="0.8 0.5 0.075" pos="-1.6 3.5 0.225" class="field_visual" rgba="0.800007 0.141302 0.166381 1"/>
+        <geom name="visual_red_steps_3" size="0.65 0.5 0.075" pos="-1.45 3.5 0.375" class="field_visual" rgba="0.800007 0.159042 0.176637 1"/>
+        <geom name="visual_red_steps_4" size="0.5 0.5 0.075" pos="-1.3 3.5 0.525" class="field_visual" rgba="0.800007 0.149757 0.175674 1"/>
+        <geom name="visual_blue_ramp" type="mesh" mesh="ramp_visual" pos="0 -4 0" class="field_visual" rgba="0.0887117 0.30929 0.800055 1"/>
+        <geom name="visual_blue_steps_1" size="0.95 0.5 0.075" pos="-1.75 -3.5 0.075" class="field_visual" rgba="0.0954243 0.578407 0.800047 1"/>
+        <geom name="visual_blue_steps_2" size="0.8 0.5 0.075" pos="-1.6 -3.5 0.225" class="field_visual" rgba="0.0826985 0.506414 0.80004 1"/>
+        <geom name="visual_blue_steps_3" size="0.65 0.5 0.075" pos="-1.45 -3.5 0.375" class="field_visual" rgba="0.107115 0.453828 0.800007 1"/>
+        <geom name="visual_blue_steps_4" size="0.5 0.5 0.075" pos="-1.3 -3.5 0.525" class="field_visual" rgba="0.110905 0.436748 0.800016 1"/>
+        <geom name="visual_l2_platform" size="1.5 1.5 0.15" pos="0 0 0.75" class="field_visual" rgba="0.800047 0.0664352 0.082867 1"/>
+        <geom name="visual_l1_red_surface" size="3 1.5 0.0001" pos="0 1.5 0.6009" class="field_visual" rgba="0.800016 0.177831 0.187074 1"/>
+        <geom name="visual_l1_blue_surface" size="3 1.5 0.0001" pos="0 -1.5 0.6009" class="field_visual" rgba="0.17031 0.634965 0.800023 1"/>
+        <geom name="visual_l1_blue_corner_front" size="0.25 0.25 0.0001" pos="-2.75 -2.75 0.6019" class="field_visual" rgba="0.00318194 0.170124 0 1"/>
+        <geom name="visual_l1_front_center_square" size="0.25 0.25 0.0001" pos="-2.75 0 0.6029" class="field_visual" rgba="0.00318194 0.170124 0 1"/>
+        <geom name="visual_l1_red_corner_front" size="0.25 0.25 0.0001" pos="-2.75 2.75 0.6019" class="field_visual" rgba="0.00318194 0.170124 0 1"/>
+        <geom name="visual_l1_blue_corner_back" size="0.25 0.25 0.0001" pos="2.75 -2.75 0.6019" class="field_visual" rgba="0.00318194 0.170124 0 1"/>
+        <geom name="visual_l1_red_corner_back" size="0.25 0.25 0.0001" pos="2.75 2.75 0.6019" class="field_visual" rgba="0.00318194 0.170124 0 1"/>
+        <geom name="visual_l1_back_center_square" size="0.25 0.25 0.0001" pos="2.75 0 0.6029" class="field_visual" rgba="0.00318194 0.170124 0 1"/>
+        <geom name="visual_l1_transfer_front" size="0.375 0.5 0.0001" pos="-2.625 0 0.6019" class="field_visual" rgba="0.745098 0.745098 0.725490 1"/>
+        <geom name="visual_l1_transfer_back" size="0.375 0.5 0.0001" pos="2.625 0 0.6019" class="field_visual" rgba="0.745098 0.745098 0.725490 1"/>
+        <geom name="visual_l2_blue_corner_front" size="0.25 0.25 0.0001" pos="-1.25 -1.25 0.9009" class="field_visual" rgba="0.00318194 0.170124 0 1"/>
+        <geom name="visual_l2_blue_corner_back" size="0.25 0.25 0.0001" pos="1.25 -1.25 0.9009" class="field_visual" rgba="0.00318194 0.170124 0 1"/>
+        <geom name="visual_l2_red_corner_back" size="0.25 0.25 0.0001" pos="1.25 1.25 0.9009" class="field_visual" rgba="0.00318194 0.170124 0 1"/>
+        <geom name="visual_l2_red_corner_front" size="0.25 0.25 0.0001" pos="-1.25 1.25 0.9009" class="field_visual" rgba="0.00318194 0.170124 0 1"/>
+        <geom name="visual_l1_red_start" size="0.35 0.35 0.0001" pos="2.65 1.9 0.6019" class="field_visual" rgba="0.800007 0 0.0041867 1"/>
+        <geom name="visual_l1_blue_start" size="0.35 0.35 0.0001" pos="2.65 -1.9 0.6019" class="field_visual" rgba="0.00825623 0.00591967 0.800016 1"/>
+        <geom name="visual_ground_pole" type="mesh" mesh="ground_pole" pos="4.15 0 0.25" class="field_visual" rgba="0.140994 0.0487682 0.0507338 1"/>
+        <geom name="visual_l2_pole" type="mesh" mesh="l2_pole" pos="0 0 1.3" class="field_visual" rgba="0.165041 0.0430876 0.0411671 1"/>
+        <geom name="visual_public_zone_center_square" size="0.1 0.1 0.0001" pos="-4.25 0 0.0299" class="field_visual" rgba="0.131987 0.000770978 0.00151698 1"/>
+        <geom name="visual_l2_top_gray" size="1.5 1.5 0.0001" pos="0 0 0.9004" class="field_visual" rgba="0.745098 0.745098 0.725490 1"/>
+        <geom name="center_divider_1_visual" class="field_visual" rgba="0.140994 0 0.002095 1" pos="-5.175 0 0.04" size="0.325 0.05 0.04"/>
+        <geom name="center_divider_2_visual" class="field_visual" rgba="0.140994 0 0.002095 1" pos="-2.27 0 0.04" size="1.375 0.04 0.04"/>
+        <geom name="center_divider_3_visual" class="field_visual" rgba="0.140994 0 0.002095 1" pos="1.795 0.01 0.04" size="1.8455 0.05 0.04"/>
+        <geom name="center_divider_4_visual" class="field_visual" rgba="0.140994 0 0.002095 1" pos="5.07 0 0.04" size="0.4155 0.04 0.04"/>
+        <geom name="center_divider_2_visual_copy" class="field_visual" rgba="0.140994 0 0.002095 1" pos="-1.77 0 0.04" size="1.375 0.04 0.04"/>
+        <geom name="l1_center_divider_left_visual" class="field_visual" rgba="0.128830 0 0.00178466 1" pos="-1.2 0 0.625" size="1.05 0.025 0.025"/>
+        <geom name="l1_center_divider_right_visual" class="field_visual" rgba="0.128830 0 0.00178466 1" pos="1.45 0 0.625" size="0.8 0.025 0.025"/>
+        <geom name="l1_front_rail_visual" class="field_visual" rgba="0.128830 0 0.00178466 1" pos="-3 0 0.625" size="0.025 3 0.025"/>
+        <geom name="l1_back_rail_visual" class="field_visual" rgba="0.128830 0 0.00178466 1" pos="3 0 0.625" size="0.025 3 0.025"/>
+        <geom name="l1_red_rail_back_visual" class="field_visual" rgba="0.128830 0 0.00178466 1" pos="1.1 3 0.625" size="1.9 0.025 0.025"/>
+        <geom name="l1_red_rail_front_visual" class="field_visual" rgba="0.128830 0 0.00178466 1" pos="-2.4 3 0.625" size="0.6 0.025 0.025"/>
+        <geom name="l1_blue_rail_back_visual" class="field_visual" rgba="0.128830 0 0.00178466 1" pos="1.1 -3 0.625" size="1.9 0.025 0.025"/>
+        <geom name="l1_blue_rail_front_visual" class="field_visual" rgba="0.128830 0 0.00178466 1" pos="-2.4 -3 0.625" size="0.6 0.025 0.025"/>
+        <geom name="l2_side_gray_n" class="field_visual" rgba="0.745098 0.745098 0.725490 1" pos="0 1.502 0.75" size="1.504 0.002 0.15"/>
+        <geom name="l2_side_gray_s" class="field_visual" rgba="0.745098 0.745098 0.725490 1" pos="0 -1.502 0.75" size="1.504 0.002 0.15"/>
+        <geom name="l2_side_gray_e" class="field_visual" rgba="0.745098 0.745098 0.725490 1" pos="1.502 0 0.75" size="0.002 1.504 0.15"/>
+        <geom name="l2_side_gray_w" class="field_visual" rgba="0.745098 0.745098 0.725490 1" pos="-1.502 0 0.75" size="0.002 1.504 0.15"/>
+        <geom name="colorfilm_1" class="field_visual" rgba="0.235294 0.666667 0.960784 1" pos="-1.3 -3.5 0.6025" size="0.5 0.5 0.001"/>
+        <geom name="colorfilm_2" class="field_visual" rgba="0.960784 0.666667 0.235294 1" pos="-1.3 3.5 0.605" size="0.5 0.5 0.001"/>
+        <geom name="colorfilm_3" class="field_visual" rgba="0.960784 0.666667 0.235294 1" pos="5 4.5 0.0025" size="0.5 1 0.001"/>
+    </worldbody>
+</mujocoinclude>

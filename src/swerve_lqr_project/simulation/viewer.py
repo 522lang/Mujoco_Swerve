@@ -15,7 +15,7 @@ def run_viewer(sim):
     if not glfw.init():
         raise RuntimeError("GLFW 初始化失败")
     try:
-        label = sim.controller.upper()
+        label = f"{sim.controller.upper()} | {sim.map_name}"
         window = glfw.create_window(1280, 720, f"Swerve {label}", None, None)
         if not window:
             raise RuntimeError("GLFW 窗口创建失败")
@@ -28,9 +28,12 @@ def run_viewer(sim):
             else math.ceil(CONTROL_DT / model.opt.timestep) * model.opt.timestep
         )
         camera = mujoco.MjvCamera()
-        camera.distance = max(4.0, sim.path.extent * 1.4)
-        camera.azimuth, camera.elevation = 90.0, -45.0
-        camera.lookat[:] = [*sim.path.center, 0.15]
+        if sim.map_name == "flat":
+            camera.distance = max(4.0, sim.path.extent * 1.4)
+            camera.azimuth, camera.elevation = 90.0, -45.0
+            camera.lookat[:] = [*sim.path.center, 0.15]
+        else:
+            mujoco.mjv_defaultFreeCamera(model, camera)
         option = mujoco.MjvOption()
         scene = mujoco.MjvScene(model, maxgeom=10000)
         context = mujoco.MjrContext(model, mujoco.mjtFontScale.mjFONTSCALE_150.value)

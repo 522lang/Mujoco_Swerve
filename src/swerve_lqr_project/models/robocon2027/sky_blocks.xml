@@ -1,0 +1,94 @@
+<mujocoinclude>
+    <!-- Rule figure 6 (upstream layout index 0). Local +X is the red half. -->
+    <default>
+        <default class="sky_block_collision">
+            <geom type="box" size="0.1 0.1 0.1" mass="0.115"
+                  rgba="0.3 0.3 0.3 1" group="3" friction="0.65 0.005 0.0001"/>
+        </default>
+        <default class="sky_block_visual">
+            <geom type="box" size="0.05 0.1 0.1" mass="0" contype="0" conaffinity="0"
+                  group="2" material="field_matte"/>
+            <default class="sky_block_red">
+                <geom pos="0.05 0 0" rgba="0.9 0.02 0.02 1"/>
+            </default>
+            <default class="sky_block_blue">
+                <geom pos="-0.05 0 0" rgba="0.02 0.02 0.9 1"/>
+            </default>
+        </default>
+    </default>
+
+    <worldbody>
+        <body name="rc2027_tower_top_00" pos="-3.77 0.48 0.101">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_01" pos="-3.77 0.00 0.101">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_02" pos="-3.77 -0.48 0.101" euler="0 0 3.14159265358979">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_03" pos="-4.01 0.24 0.101" euler="0 0 -1.5707963267949">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_04" pos="-4.01 -0.24 0.101" euler="0 0 1.5707963267949">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_05" pos="-4.25 0.48 0.101" euler="0 0 3.14159265358979">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_06" pos="-4.25 -0.48 0.101">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_07" pos="-4.49 0.24 0.101" euler="0 0 1.5707963267949">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_08" pos="-4.49 -0.24 0.101" euler="0 0 -1.5707963267949">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_09" pos="-4.73 0.48 0.101">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_10" pos="-4.73 0.00 0.101" euler="0 0 3.14159265358979">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+        <body name="rc2027_tower_top_11" pos="-4.73 -0.48 0.101" euler="0 0 3.14159265358979">
+            <freejoint/>
+            <geom class="sky_block_collision"/>
+            <geom class="sky_block_red"/>
+            <geom class="sky_block_blue"/>
+        </body>
+    </worldbody>
+</mujocoinclude>

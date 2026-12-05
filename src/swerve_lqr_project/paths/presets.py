@@ -2,14 +2,17 @@
 import numpy as np
 
 from ..config import (
-    BEZIER_SAMPLES_PER_SEGMENT, BEZIER_SMOOTHNESS, BEZIER_WAYPOINTS, CIRCLE_RADIUS,
+    BEZIER_SAMPLES_PER_SEGMENT, BEZIER_SMOOTHNESS, BEZIER_WAYPOINTS,
+    BLUE_STORAGE_WAYPOINTS, CIRCLE_RADIUS,
     P188_PAPER_POINTS, PATH_COORDINATE_MODE, RIGHT_ANGLE_WAYPOINTS, ROUNDED_LOOP_SIZES,
     SPIN_PATHS, SPIN_STRAIGHT_LENGTH,
 )
 from .bezier import BezierPath
 
 LOOP_PATHS = (*ROUNDED_LOOP_SIZES, "circle")
-PATH_CHOICES = ("platform", *LOOP_PATHS, *RIGHT_ANGLE_WAYPOINTS, "paper", *SPIN_PATHS)
+PATH_CHOICES = (
+    "platform", "blue-storage", *LOOP_PATHS, *RIGHT_ANGLE_WAYPOINTS, "paper", *SPIN_PATHS,
+)
 
 
 def create_path(robot_xy, name="platform"):
@@ -36,6 +39,8 @@ def create_path(robot_xy, name="platform"):
         waypoints = np.array([[0.0, 0.0], [SPIN_STRAIGHT_LENGTH, 0.0]])
     elif geometry == "platform":
         waypoints = BEZIER_WAYPOINTS.copy()
+    elif geometry == "blue-storage":
+        waypoints = BLUE_STORAGE_WAYPOINTS.copy()
     else:
         raise ValueError(f"Unknown path: {name}")
     if geometry != "platform" or PATH_COORDINATE_MODE.lower() == "relative":

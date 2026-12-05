@@ -6,8 +6,8 @@ import mujoco
 import numpy as np
 
 from ..config import (
-    ACTUAL_TRACE_MIN_DISTANCE, CONTROL_DT, MAX_ACTUAL_TRACE_POINTS,
-    MODEL_PATH, P188_CONTROL_DT, SPIN_PATHS,
+    ACTUAL_TRACE_MIN_DISTANCE, CONTROL_DT, DEFAULT_MAP, MAP_DEFAULT_PATHS,
+    MAP_MODELS, MAX_ACTUAL_TRACE_POINTS, P188_CONTROL_DT, SPIN_PATHS,
 )
 from ..controllers.lqr_controller import LQRBezierTracker
 from ..kinematics.mujoco_drive import P188WheelDrive, drive, initialize as init_swerve
@@ -25,12 +25,15 @@ def reset_sim(model, data, home_id):
 
 
 class TrackingSimulation:
-    def __init__(self, controller, path_name="platform"):
+    def __init__(self, controller, path_name=None, *, map_name=DEFAULT_MAP):
         self.controller = controller
-        self.path_name = path_name
-        self.model = mujoco.MjModel.from_xml_path(MODEL_PATH)
+        self.map_name = map_name
+        self.path_name = MAP_DEFAULT_PATHS[map_name] if path_name is None else path_name
+        self.model = mujoco.MjModel.from_xml_path(MAP_MODELS[map_name])
         self.data = mujoco.MjData(self.model)
-        self.home_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_KEY, "home")
+        self.home_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_KEY, f"{map_name}_home")
+        if self.home_id < 0:
+            self.home_id = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_KEY, "home")
         init_swerve(self.model)
         self.estimator = VelocityEstimator(self.data)
         if controller == "p188":

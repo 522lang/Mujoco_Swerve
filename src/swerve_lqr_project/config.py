@@ -2,7 +2,14 @@ import math
 import numpy as np
 from pathlib import Path
 
-MODEL_PATH = str(Path(__file__).resolve().parent / "models" / "envir.xml")
+MODELS_DIR = Path(__file__).resolve().parent / "models"
+DEFAULT_MAP = "flat"
+MAP_MODELS = {
+    "flat": str(MODELS_DIR / "envir.xml"),
+    "robocon2027": str(MODELS_DIR / "robocon2027.xml"),
+}
+MODEL_PATH = MAP_MODELS[DEFAULT_MAP]
+MAP_DEFAULT_PATHS = {"flat": "platform", "robocon2027": "blue-storage"}
 
 # 舵轮
 WHEEL_RADIUS = 0.05
@@ -41,6 +48,11 @@ PATH_COORDINATE_MODE = "absolute"   # "absolute" / "relative"
 BEZIER_SAMPLES_PER_SEGMENT = 120
 BEZIER_SMOOTHNESS = 1.0
 LOOKAHEAD_DISTANCE = 0.30
+
+# ROBOCON 2027 蓝方地面通道，相对于启动点的坐标（m）
+BLUE_STORAGE_WAYPOINTS = np.array([
+    [0.0, 0.0], [1.0, -0.32], [4.8, -0.34], [8.8, -0.34], [10.0, -0.12],
+])
 
 # 闭合路径尺寸，相对于复位位置
 ROUNDED_LOOP_SIZES = {"square": (4.0, 4.0), "rectangle": (3.5, 1.8)}
